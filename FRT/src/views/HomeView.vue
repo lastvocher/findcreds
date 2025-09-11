@@ -39,14 +39,14 @@ const columnsForTable = ref([
         thClass: 'th-actions'
     },
 	{ 
-		label: 'Tài khoản', 
+		label: 'Account', 
 		field: 'username', 
 		sortable: false,
 		tdClass: 'cell-wrap',
 		thClass: 'th-custom'
 	},
 	{ 
-		label: 'Mật khẩu', 
+		label: 'Password', 
 		field: 'password', 
 		sortable: false,
 		tdClass: 'cell-wrap'
@@ -59,14 +59,14 @@ const columnsForTable = ref([
 		thClass: 'th-custom'
 	},
 	{ 
-		label: 'Ghi chú', 
+		label: 'Note', 
 		field: 'note', 
 		sortable: false,
 		tdClass: 'cell-wrap',
 		thClass: 'th-custom'
 	},
 	{ 
-		label: 'Thời gian', 
+		label: 'Time', 
 		field: 'run_time', 
 		sortable: false,
 		tdClass: 'cell-wrap run-time',
@@ -91,7 +91,7 @@ const fetchParentTargets = async () => {
         const response = await axios.get("/api/targets/countries");
         parentTargetList.value = response.data.sort((a, b) => a.target_name.localeCompare(b.target_name));
     } catch (error) {
-        console.error("Lỗi khi fetch Target:", error);
+        console.error("Failed to fetch target:", error);
     }
 };
 
@@ -106,7 +106,7 @@ const fetchTargets = async () => {
         const response = await axios.get("/api/targets/targets", { params });
         targetlist.value = response.data.sort((a, b) => a.target_name.localeCompare(b.target_name));
     } catch (error) {
-        console.error("Lỗi khi fetch Target:", error);
+        console.error("Failed to fetch target:", error);
     }
 };
 
@@ -184,7 +184,7 @@ const exportLogs = async () => {
         link.click();
         link.remove();
     } catch (error) {
-        $toast.error("Không thể xuất log, vui lòng liên hệ bé Vàng!");
+        $toast.error("Unable to export log!");
     } finally {
         exporting.value = false;
     }
@@ -299,7 +299,7 @@ const handleSaveRecord = async (updatedRecord) => {
         $toast.success(response.data.message || "Cập nhật thành công!");
     } catch (error) {
         console.error('Error details:', error);
-        $toast.error("Lỗi khi cập nhật: " + (error.response?.data?.error || error.message));
+        $toast.error("Update failed: " + (error.response?.data?.error || error.message));
     } finally {
         loading.value = false;
     }
@@ -331,8 +331,8 @@ watch(searchQuery, handleSearch); // Lắng nghe sự thay đổi trong searchQu
 
 onMounted(async () => {
 	clipboard = new ClipboardJS('[id^=copy-]');
-	clipboard.on('success', () => $toast.success("Sao chép thành công!"));
-	clipboard.on('error', () => $toast.error("Đã có lỗi xảy ra khi sao chép!"));
+	clipboard.on('success', () => $toast.success("Copied successful!"));
+	clipboard.on('error', () => $toast.error("Failed to copy!"));
 
     await fetchLogs(1);
     updateDisplayRecords(1);
@@ -361,12 +361,12 @@ onUpdated(async () => {
 
 					<!-- Bộ lọc trạng thái đăng nhập -->
 					<select v-model="selectedStatus" @change="handleFilterChange" class="status-filter status">
-						<option value="">Chọn trạng thái</option>
-						<option value="success">Thành công</option>
-						<option value="failure">Thất bại</option>
-						<option value="pending">Chưa đăng nhập</option>
+						<option value="">Select status</option>
+						<option value="success">Success</option>
+						<option value="failure">failure</option>
+						<option value="pending">pending</option>
 					</select>
-
+					
 					<div style="flex-grow: 1;"></div>
 					<!-- Nút Tải lại (chỉ có icon) -->
 					<button class="reload-btn" @click="handleProcessComplete">
