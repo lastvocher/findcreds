@@ -32,7 +32,7 @@ const saveChanges = async () => {
 	try {
 		const ids = Array.from(props.selectedRows.keys());
 		if (ids.length === 0) {
-			$toast.error("Không có bản ghi nào được chọn.");
+			$toast.error("No records selected.");
 			return;
 		}
 
@@ -49,18 +49,18 @@ const saveChanges = async () => {
 			closeModal();
 			emit("reload");
 		} else {
-			$toast.error("Cập nhật thất bại.");
+			$toast.error("Update failed.");
 		}
 	} catch (err) {
 		console.error(err);
-		$toast.error("Lỗi hệ thống khi cập nhật.");
+		$toast.error("System error during update");
 	}
 };
 </script>
 
 <template>
 	<div class="log-header">
-		<h5 class="sub-title">Tài khoản đã chọn</h5>
+		<h5 class="sub-title">Selected account</h5>
 		<button class="reload-btn" @click="emit('clear-selected')">
 			<fas-icon :icon="['fas', 'times']" class="text-danger" />
 		</button>
@@ -84,29 +84,29 @@ const saveChanges = async () => {
 	<div v-if="isOpen" class="modal-overlay animate__animated animate__fadeIn">
 		<div class="modal-container animate__animated">
 			<div class="modal-header border-bottom">
-				<h5 class="modal-title fw-bold">Chỉnh sửa thông tin</h5>
+				<h5 class="modal-title fw-bold">Edit information</h5>
 				<button @click="closeModal" class="btn-close close hover-shake" aria-label="Close"></button>
 			</div>
 
 			<div class="modal-body py-4">
 				<div class="form-group mb-1 fade-in" style="animation-delay: 0.4s">
-					<label class="form-label">Tình trạng đăng nhập</label>
+					<label class="form-label">Login status</label>
 					<div>
 						<input type="radio" id="success" value="success" v-model="editedRecord.login_status" class="form-check-input" />
-						<label for="success" class="form-check-label ms-1">Thành công</label>
+						<label for="success" class="form-check-label ms-1">Success</label>
 					</div>
 					<div>
 						<input type="radio" id="failure" value="failure" v-model="editedRecord.login_status" class="form-check-input" />
-						<label for="failure" class="form-check-label ms-1">Thất bại</label>
+						<label for="failure" class="form-check-label ms-1">Failed</label>
 					</div>
 					<div>
 						<input type="radio" id="pending" value="pending" v-model="editedRecord.login_status" class="form-check-input" />
-						<label for="pending" class="form-check-label ms-1">Chưa đăng nhập</label>
+						<label for="pending" class="form-check-label ms-1">Not logged in</label>
 					</div>
 				</div>
 				<hr>
 				<div class="form-group mb-1 fade-in" style="animation-delay: 0.5s">
-					<label class="form-label">Ghi chú</label>
+					<label class="form-label">Note</label>
 					<textarea
 					v-model="editedRecord.note" 
 					type="text" 
@@ -117,8 +117,8 @@ const saveChanges = async () => {
 			</div>
 
 			<div class="modal-footer">
-				<button @click="closeModal" class="btn btn-secondary hover-effect me-1">Hủy</button>
-				<button @click="saveChanges" class="btn btn-primary pulse-effect">Lưu</button>
+				<button @click="closeModal" class="btn btn-secondary hover-effect me-1">Cancel</button>
+				<button @click="saveChanges" class="btn btn-primary pulse-effect">Save</button>
 			</div>
 		</div>
 	</div>
