@@ -2,16 +2,16 @@
 	<div v-if="isOpenUpdateModal" class="modal-overlay animate__animated animate__fadeIn">
 	  <div class="modal-container animate__animated">
 		<div class="modal-header border-bottom">
-		  <h5 class="modal-title fw-bold">Chỉnh sửa mục tiêu</h5>
+		  <h5 class="modal-title fw-bold">Modify target</h5>
 		  <button @click="closeModal" class="btn-close close hover-shake" aria-label="Close"></button>
 		</div>
 		<div class="modal-body py-4">
 		  <div class="form-group fade-in mb-2" style="animation-delay: 0.1s">
-			<label class="form-label mb-0">Tên mục tiêu</label>
+			<label class="form-label mb-0">Target name</label>
 			<input v-model="addName" 
 			  type="text" 
 			  class="form-control hover-effect" 
-			  placeholder="Nhập tên mục tiêu">
+			  placeholder="Enter target name">
 		  </div>
 		  <div class="form-group fade-in" style="animation-delay: 0.2s">
 			<label class="form-label mb-0">URL</label>
@@ -23,9 +23,9 @@
 		  </div>
 			<!-- Chọn đơn vị cha -->
 			<div v-if="!isNationalLevel" class="form-group fade-in mb-2" style="animation-delay: 0.1s">
-				<label class="form-label mb-0">Chọn phân cấp</label>
+				<label class="form-label mb-0">Select hierarchy</label>
 				<select v-model="selectedParent" class="form-control hover-effect">
-					<option value="" selected>Cấp Quốc gia</option>
+					<option value="" selected>National level</option>
 					<option v-for="parent in parentTargetList" :key="parent._id" :value="parent._id">
 					{{ parent.target_name }}
 					</option>
@@ -83,7 +83,7 @@ watch(() => props.record, (newRecord) => {
 
 // Kiểm tra nếu mục tiêu là cấp quốc gia
 const checkNationalLevel = () => {
-	if (props.record && props.record.parent === "Cấp quốc gia") {
+	if (props.record && props.record.parent === "National level") {
 		isNationalLevel.value = true;
 	} else {
 		isNationalLevel.value = false;
@@ -112,7 +112,7 @@ const closeModal = () => {
 
 const saveChanges = async () => {
 	if (!addName.value.trim() || !addUrl.value.trim()) {
-		$toast.warning("Tên mục tiêu và URL không được để trống!");
+		$toast.warning("Target name and URL cannot be empty!");
 		return;
 	}
 
@@ -132,7 +132,7 @@ const saveChanges = async () => {
 			$toast.error(error.response.data.message);
 		} else {
 			// Lỗi không xác định
-			$toast.error("Lỗi không xác định. Vui lòng liên hệ bé Vàng!");
+			$toast.error("Unknown error. Please contact!");
 		}
 	}
 };
