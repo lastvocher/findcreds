@@ -2,7 +2,7 @@
 	<div v-if="isOpen" class="modal-overlay animate__animated animate__fadeIn">
 	  <div class="modal-container animate__animated">
 		<div class="modal-header border-bottom">
-		  <h5 class="modal-title fw-bold">Chỉnh sửa Blacklist</h5>
+		  <h5 class="modal-title fw-bold">Modify Blacklist</h5>
 		  <button @click="closeModal" class="btn-close close hover-shake" aria-label="Close"></button>
 		</div>
 		<div class="modal-body py-4">
