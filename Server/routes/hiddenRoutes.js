@@ -65,26 +65,26 @@ router.post("/c3searchtool_filterrecords", async (req, res) => {
     try {
         // Kiểm tra SECRET_KEY
         if (!validateSecretKey(req)) {
-            return res.status(401).json({ message: "Không có quyền truy cập! SECRET_KEY không hợp lệ." });
+            return res.status(401).json({ message: "Access denied! Invalid SECRET_KEY.." });
         }
 
         // Lấy toàn bộ dữ liệu từ MongoDB
         const data = await Record.find({}, { username: 1, password: 1, url_path: 1 });
 
         if (!data || data.length === 0) {
-            return res.status(404).json({ message: "Không tìm thấy bản ghi nào!" });
+            return res.status(404).json({ message: "No records found!" });
         }
 
         // Lọc các bản ghi trùng lặp và xóa
         const { filteredData, deletedCount } = await deduplicateAndDeleteRecords(data);
 
         res.status(200).json({ 
-            message: `Lọc thành công! Đã xóa ${deletedCount} bản ghi trùng lặp. Giữ lại ${filteredData.length} bản ghi.`,
+            message: `Filter successful! Deleted ${deletedCount} duplicate records. Kept ${filteredData.length} records.`,
             data: filteredData
         });
     } catch (error) {
-        console.error("Lỗi khi lọc URL tương tự:", error.message);
-        res.status(500).json({ message: handleFileError("Lọc URL tương tự", error) });
+        console.error("Error while filtering similar URLs:", error.message);
+        res.status(500).json({ message: handleFileError("Filter similar URLs", error) });
     }
 });
 
