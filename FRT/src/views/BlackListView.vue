@@ -18,7 +18,7 @@ const columnsForTable = ref([
     { label: "URL Path", field: "url_path", sortable: true, filterOptions: {
 		styleClass: 'class1',
 		enabled: true,
-		placeholder: 'Tìm kiếm theo URL Path',
+		placeholder: 'Search by URL path',
 		}
 	},
 ]);
@@ -30,7 +30,7 @@ const fetchBlacklist = async () => {
         const response = await axios.get("/api/blacklists/black");
         blacklist.value = response.data;
     } catch (error) {
-        console.error("Lỗi khi fetch Blacklist:", error);
+        console.error("Error fetch Blacklist:", error);
     }
     loadingBlack.value = false;
 };
@@ -38,17 +38,17 @@ const fetchBlacklist = async () => {
 // Thêm mục vào Blacklist
 const addToBlacklist = async () => {
     if (!newUrl.value.trim()) {
-        $toast.warning("Vui lòng nhập URL!");
+        $toast.warning("Please enter URL!");
         return;
     }
     try {
         await axios.post("/api/blacklists/black", { url_path: newUrl.value.trim(), type: "blacklist" });
-        $toast.success("Thêm thành công!");
+        $toast.success("Added successfully!");
         newUrl.value = "";
         await fetchBlacklist();
     } catch (error) {
-        console.error("Lỗi khi thêm:", error);
-        $toast.error("Lỗi khi thêm vào Blacklist!");
+        console.error("Error:", error);
+        $toast.error("Error Blacklist!");
     }
 };
 
@@ -56,11 +56,11 @@ const addToBlacklist = async () => {
 const deleteFromBlacklist = async (id) => {
     try {
         await axios.delete(`/api/blacklists/black/${id}`);
-        $toast.success("Xóa thành công!");
+        $toast.success("Deleted successfully!");
         await fetchBlacklist();
     } catch (error) {
-        console.error("Lỗi khi xóa:", error);
-        $toast.error("Lỗi khi xóa!");
+        console.error("Error:", error);
+        $toast.error("Error!");
     }
 };
 
@@ -73,11 +73,11 @@ const editBlacklistItem = (item) => {
 const saveEditedBlacklist = async (updatedRecord) => {
 	try {
 		await axios.put(`/api/blacklists/black/${updatedRecord._id}`, { url_path: updatedRecord.url_path });
-		$toast.success("Cập nhật thành công!");
+		$toast.success("Updated successfully!");
 		await fetchBlacklist();
 	} catch (error) {
-		console.error("Lỗi khi cập nhật:", error);
-		$toast.error("Lỗi khi cập nhật!");
+		console.error("Error while updating:", error);
+		$toast.error("Error while updating!");
 	}
 };
 
@@ -89,11 +89,11 @@ onMounted(async () => {
 
 <template>
     <section id="target_list">
-        <h5 class="sub-title"><fas-icon :icon="['fas', 'ban']" class="text-danger" /> Danh sách Blacklist</h5>
+        <h5 class="sub-title"><fas-icon :icon="['fas', 'ban']" class="text-danger" /> List Blacklist</h5>
 
         <!-- Form Thêm Mục -->
         <div class="add-item">
-            <input v-model="newUrl" placeholder="Nhập URL cần thêm..." @keyup.enter="addToBlacklist" />
+            <input v-model="newUrl" placeholder="Enter the URL to add..." @keyup.enter="addToBlacklist" />
             <button class="btn btn-primary" @click="addToBlacklist"><fas-icon :icon="['fas', 'add']"/></button>
         </div>
 
