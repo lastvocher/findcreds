@@ -1,22 +1,25 @@
 module.exports.handleFileError = (filename, error) => {
     if (error.code === "ENOENT") {
-        return `⚠️ Tệp ${filename} không tồn tại.`;
+        return `⚠️ File ${filename} does not exist.`;
     } 
     if (error instanceof SyntaxError) {
-        return `⚠️ Tệp ${filename} chứa chuỗi JSON không hợp lệ.`;
+        return `⚠️ File ${filename} contains invalid JSON string.`;
     }
-    return `❌ Thêm danh sách tài khoản cho file ${filename} thất bại.`;
+    return `❌ Adding account list for file ${filename} failed.`;
 };
 
 module.exports.handleValidationError = (error) => {
     if (error.code === 11000) {
-        return `Dữ liệu đầu vào bị trùng, vui lòng kiểm tra lại.`;
+        return `Duplicate input data, please check again.`;
     } 
-	if (error.name === "ValidationError") {
-        return `Thiếu thông tin cần thiết, vui lòng kiểm tra lại.`;
+    if (error.name === "ValidationError") {
+        return `Missing required information, please check again.`;
     }
-	if (error.name === "CastError") {
-        return `Dữ liệu đầu vào không tồn tại hoặc đã bị xóa, vui lòng kiểm tra lại.`;
+    if (error.name === "CastError") {
+        return `The input data does not exist or has been deleted, please check again.`;
     }
-    return `Đã xảy ra lỗi trong quá trình thao tác, vui lòng kiểm tra lại.`;
+    return `An error occurred during the operation, please check again.`;
 };
+``` ✅  
+
+Do you want me to also **make the wording more user-friendly** (e.g., “Oops! Something went wrong…”) instead of literal translation?
