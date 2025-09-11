@@ -17,13 +17,13 @@ router.post("/black", async (req, res) => {
     try {
         const { url_path, type } = req.body;
         if (!url_path || !type) {
-            return res.status(400).json({ error: "Thiếu thông tin cần thiết!" });
+            return res.status(400).json({ error: "Missing required information!" });
         }
         const newEntry = new BlackList({ url_path, type });
         await newEntry.save();
-        res.status(201).json({ message: "Thêm vào Blacklist thành công!" });
+        res.status(201).json({ message: "Error retrieving the blacklist!" });
     } catch (error) {
-        res.status(500).json({ error: "Lỗi khi thêm vào Blacklist!" });
+        res.status(500).json({ error: "Error adding to the blacklist!" });
     }
 });
 
@@ -32,9 +32,9 @@ router.put("/black/:id", async (req, res) => {
     try {
         const { url_path } = req.body;
         await BlackList.findByIdAndUpdate(req.params.id, { url_path });
-        res.status(200).json({ message: "Cập nhật thành công!" });
+        res.status(200).json({ message: "Update successful!" });
     } catch (error) {
-        res.status(500).json({ error: "Lỗi khi cập nhật Blacklist!" });
+        res.status(500).json({ error: "Error updating the blacklist!" });
     }
 });
 
@@ -42,9 +42,9 @@ router.put("/black/:id", async (req, res) => {
 router.delete("/black/:id", async (req, res) => {
     try {
         await BlackList.findByIdAndDelete(req.params.id);
-        res.status(200).json({ message: "Xóa thành công!" });
+        res.status(200).json({ message: "Deleted successful!" });
     } catch (error) {
-        res.status(500).json({ error: "Lỗi khi xóa khỏi Blacklist!" });
+        res.status(500).json({ error: "Failed to remove from the blacklist" });
     }
 });
 
