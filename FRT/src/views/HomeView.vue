@@ -296,7 +296,7 @@ const handleSaveRecord = async (updatedRecord) => {
             updateDisplayRecords(currentPage.value);
         }
 
-        $toast.success(response.data.message || "Cập nhật thành công!");
+        $toast.success(response.data.message || "Update successful!");
     } catch (error) {
         console.error('Error details:', error);
         $toast.error("Update failed: " + (error.response?.data?.error || error.message));
@@ -355,7 +355,7 @@ onUpdated(async () => {
 					<input 
 						type="text" 
 						v-model="searchQuery" 
-						placeholder="Nhập username hoặc URL...."
+						placeholder="Enter URL...."
 						class="search-input"
 					/>
 
