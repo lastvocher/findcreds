@@ -4,48 +4,50 @@ import json
 
 def search_in_files():
     """
-    Tìm kiếm từ khóa trong tất cả các tệp .txt trong thư mục hiện tại và các thư mục con.
-    Kết quả được lưu vào file tự động đặt tên theo định dạng ngàythángnămgiờphútgiây.json.
+    Search for fixed keywords in all .txt files in the current directory and subdirectories.
+    Results are saved to a JSON file automatically named with the pattern ddmmyyyyHHMMSS.json.
     """
-    # Mảng từ khóa cố định
+    # Fixed keywords array
     keywords = [
         "gov.kh",
     ]
 
     results = []
-    current_time = datetime.datetime.now().strftime("%d-%m-%Y %H:%M:%S")  # Lấy thời gian hiện tại
-    output_filename = datetime.datetime.now().strftime("%d%m%Y%H%M%S") + ".json"  # Định dạng tên file
+    current_time = datetime.datetime.now().strftime("%d-%m-%Y %H:%M:%S")  # Current time for results
+    output_filename = datetime.datetime.now().strftime("%d%m%Y%H%M%S") + ".json"  # Output filename
 
-    for root, _, files in os.walk(os.getcwd()):  # Duyệt đệ quy thư mục
+    # Walk directories recursively
+    for root, _, files in os.walk(os.getcwd()):
         for file in files:
-            if file.endswith('.txt'):  # Chỉ tìm trong tệp .txt
+            if file.endswith(".txt"):  # Only scan .txt files
                 file_path = os.path.join(root, file)
                 try:
-                    with open(file_path, 'r', encoding='utf-8', errors='ignore') as f:
+                    with open(file_path, "r", encoding="utf-8", errors="ignore") as f:
                         for line_num, line in enumerate(f, start=1):
-                            if any(keyword in line for keyword in keywords):  # Kiểm tra từng từ khóa
-                                filename_only = f"{os.path.basename(file_path)}:{line_num}"  # Lấy tên file + số dòng
-                                
-                                # Tách nội dung theo dấu ":"
+                            # Check each keyword
+                            if any(keyword in line for keyword in keywords):
+                                filename_only = f"{os.path.basename(file_path)}:{line_num}"  # file name + line number
+
+                                # Try to split by ":" first
                                 parts = line.strip().split(":")
-                                
-                                if len(parts) >= 3:  
-                                    url_path = ":".join(parts[:-2]).strip()  # Ghép lại các phần đầu làm URL
-                                    username = parts[-2].strip()  # Username là phần kế cuối
-                                    password = parts[-1].strip()  # Password là phần cuối
+                                if len(parts) >= 3:
+                                    url_path = ":".join(parts[:-2]).strip()  # Join head as URL/path
+                                    username = parts[-2].strip()            # Username = penultimate part
+                                    password = parts[-1].strip()            # Password = last part
                                 else:
-                                    # Nếu không đủ phần tử sau khi split bằng ":", thử tách bằng "|"
+                                    # If ":" split fails, try "|"
                                     parts = line.strip().split("|")
                                     if len(parts) >= 3:
-                                        url_path = parts[0].strip()  # URL
-                                        username = parts[1].strip()  # Username
-                                        password = parts[2].strip()  # Password
+                                        url_path = parts[0].strip()         # URL
+                                        username = parts[1].strip()         # Username
+                                        password = parts[2].strip()         # Password
                                     else:
-                                        url_path = line.strip()  # Nếu không đủ phần tử, lấy toàn bộ dòng
+                                        # Fallback: take the whole line as url_path
+                                        url_path = line.strip()
                                         username = ""
                                         password = ""
 
-                                # Tạo dictionary JSON
+                                # Compose JSON record
                                 result = {
                                     "filename": filename_only,
                                     "url_path": url_path,
@@ -54,21 +56,21 @@ def search_in_files():
                                     "run_time": current_time
                                 }
 
-                                print(json.dumps(result, ensure_ascii=False, indent=2))  # Hiển thị dưới dạng JSON
+                                print(json.dumps(result, ensure_ascii=False, indent=2))
                                 results.append(result)
                 except Exception as e:
-                    print(f"Không thể đọc tệp: {file_path}. Lỗi: {e}")
+                    print(f"Unable to read file: {file_path}. Error: {e}")
 
-    # Lưu kết quả vào tệp JSON tự động đặt tên theo thời gian
+    # Save results to timestamped JSON file
     if results:
         try:
-            with open(output_filename, 'w', encoding='utf-8') as f:
+            with open(output_filename, "w", encoding="utf-8") as f:
                 json.dump(results, f, ensure_ascii=False, indent=2)
-            print(f"Kết quả đã được lưu vào: {output_filename}")
+            print(f"Results saved to: {output_filename}")
         except Exception as e:
-            print(f"Không thể ghi vào tệp: {output_filename}. Lỗi: {e}")
+            print(f"Unable to write file: {output_filename}. Error: {e}")
     else:
-        print("Không tìm thấy kết quả phù hợp.")
+        print("No matching results found.")
 
 if __name__ == "__main__":
     search_in_files()
