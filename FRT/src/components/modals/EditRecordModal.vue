@@ -2,17 +2,17 @@
 	<div v-if="isOpen" class="modal-overlay animate__animated animate__fadeIn">
 	  <div class="modal-container animate__animated">
 		<div class="modal-header border-bottom">
-		  <h5 class="modal-title fw-bold">Chỉnh sửa thông tin</h5>
+		  <h5 class="modal-title fw-bold">Update information</h5>
 		  <button @click="closeModal" class="btn-close close hover-shake" aria-label="Close"></button>
 		</div>
 		<div class="modal-body py-4">
 		  <div class="form-group fade-in" style="animation-delay: 0.1s">
-			<label class="form-label me-1">Tài khoản:</label>
+			<label class="form-label me-1">Account:</label>
 			<span>{{ editedRecord.username }}</span>
 		  </div>
 		  
 		  <div class="form-group mb-2 fade-in" style="animation-delay: 0.1s">
-			<label class="form-label me-1">Mật khẩu:</label>
+			<label class="form-label me-1">Password:</label>
 			<span>{{ editedRecord.password }}</span>
 		  </div>
 		  <hr>
@@ -28,28 +28,28 @@
 		  
 		  <div class="form-group mb-3 fade-in" style="animation-delay: 0.3s">
 			<input type="checkbox" v-model="applyToAll" class="form-check-input" id="applyToAll" />
-			<label class="form-check-label ms-1" for="applyToAll"> Áp dụng toàn bộ cơ sở dữ liệu</label>
+			<label class="form-check-label ms-1" for="applyToAll"> Apply the entire database </label>
 		  </div>
 		  <hr>
 		  
 		  <div class="form-group mb-1 fade-in" style="animation-delay: 0.4s">
-			<label class="form-label">Tình trạng đăng nhập</label>
+			<label class="form-label">Login status</label>
 			<div>
 			  <input type="radio" id="success" value="success" v-model="editedRecord.login_status" class="form-check-input" />
-			  <label for="success" class="form-check-label ms-1">Thành công</label>
+			  <label for="success" class="form-check-label ms-1">Success</label>
 			</div>
 			<div>
 			  <input type="radio" id="failure" value="failure" v-model="editedRecord.login_status" class="form-check-input" />
-			  <label for="failure" class="form-check-label ms-1">Thất bại</label>
+			  <label for="failure" class="form-check-label ms-1">Failed</label>
 			</div>
 			<div>
 			  <input type="radio" id="pending" value="pending" v-model="editedRecord.login_status" class="form-check-input" />
-			  <label for="pending" class="form-check-label ms-1">Chưa đăng nhập</label>
+			  <label for="pending" class="form-check-label ms-1">Not logged in</label>
 			</div>
 		  </div>
 		  <hr>
 		  <div class="form-group mb-1 fade-in" style="animation-delay: 0.5s">
-			<label class="form-label">Ghi chú</label>
+			<label class="form-label">Note</label>
 			<textarea
 			  v-model="editedRecord.note" 
 			  type="text" 
