@@ -44,7 +44,7 @@ const fetchTarget = async () => {
         const response = await axios.get("/api/targets");
         targetlist.value = response.data;
     } catch (error) {
-        console.error("Lỗi khi fetch Target:", error);
+        console.error("Error fetch Target:", error);
     }
     loadingTarget.value = false;
 };
@@ -53,10 +53,10 @@ const fetchTarget = async () => {
 const openDeleteModal = (item) => {
     deleteTargetId.value = item._id;
     // Kiểm tra phân cấp để hiển thị thông báo phù hợp
-    if (item.parent === "Cấp quốc gia") {
-		deleteMessage.value = `Bạn đang xóa mục tiêu <span class="text-danger">Cấp quốc gia</span>, vui lòng kiểm tra lại các mục tiêu con trước khi xóa, nếu vẫn tiếp tục, các mục tiêu con sẽ bị xóa theo!`;
+    if (item.parent === "National level") {
+		deleteMessage.value = `You are deleting the target <span class="text-danger">National level</span>. Please review its child targets before deleting. If you continue, all child targets will also be deleted!`;
     } else {
-        deleteMessage.value = "Vui lòng kiểm tra lại mục tiêu trước khi xóa!";
+        deleteMessage.value = "Please review the target before deleting.!";
     }
     isOpenDeleteModal.value = true;
 };
@@ -73,7 +73,7 @@ const deleteFromTarget = async () => {
 			$toast.error(error.response.data.message);
 		} else {
 			// Lỗi không xác định
-			$toast.error("Lỗi không xác định. Vui lòng liên hệ bé Vàng!");
+			$toast.error("Unknown error!");
 		}
     }
 };
@@ -104,7 +104,7 @@ onMounted(async () => {
 
 <template>
     <section id="target_list">
-        <h5 class="sub-title"><fas-icon :icon="['fas', 'bullseye']" class="me-2"/>Danh sách mục tiêu</h5>
+        <h5 class="sub-title"><fas-icon :icon="['fas', 'bullseye']" class="me-2"/>Target list</h5>
 
         <!-- Form Thêm Mục -->
         <div class="add-item">
@@ -125,14 +125,14 @@ onMounted(async () => {
                 nextLabel: 'Sau',
                 prevLabel: 'Trước',
                 rowsPerPageDropdown: [10, 20, 30, 50],
-                rowsPerPageLabel: 'Số bản ghi trên trang',
-                ofLabel: 'trên tổng',
-                pageLabel: 'Trang',
+                rowsPerPageLabel: 'Records per page',
+                ofLabel: 'of total',
+                pageLabel: 'Page',
             }"
         >
             <template #table-row="{ row, column }">
 				<template v-if="column.field === 'parent'">
-					<span :class="{'text-danger': row.parent === 'Cấp quốc gia'}">
+					<span :class="{'text-danger': row.parent === 'National level'}">
 						{{ row.parent }}
 					</span>
 				</template>
