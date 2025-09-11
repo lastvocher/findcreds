@@ -88,26 +88,26 @@ const saveChanges = async () => {
 		if (error.response && error.response.data && error.response.data.message) {
 			$toast.error(error.response.data.message);
 		} else {
-			// Lỗi không xác định
+			
 			$toast.error("Lỗi không xác định. Vui lòng liên hệ bé Vàng!");
 		}
 	}
 };
-
+// Unknown error
 const resetForm = () => {
 	addName.value = "";
 	addUrl.value = "";
 	selectedParent.value = "";
 }
+// Watch to automatically call a function when the modal opens
 
-// Watch để tự động gọi hàm khi mở modal
 watch(() => props.isOpenAddModal, (newVal) => {
 	if (newVal) {
 		fetchParentTarget();
 	}
 });
 
-// Fetch danh sách Target từ API
+// Fetch the list of Targets from the API
 const fetchParentTarget = async () => {
 	try {
 		const response = await axios.get("/api/targets/countries");
