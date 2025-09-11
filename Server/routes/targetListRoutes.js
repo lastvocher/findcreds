@@ -3,26 +3,26 @@ const router = express.Router();
 const { handleValidationError } = require("../utils/ExceptionCatch");
 const Target = require("../models/targetListModel");
 
-// 📌 Lấy danh sách Targetlist với thông tin Parent
+// 📌 Get Target list with Parent info
 router.get("/", async (req, res) => {
     try {
         const targetList = await Target.aggregate([
             {
                 $lookup: {
-                    from: "targets",            // Tên collection cha (tương tự model Target)
-                    localField: "parent_id",    // Trường liên kết trong bảng hiện tại
-                    foreignField: "_id",        // Trường liên kết trong bảng cha
-                    as: "parent_info"           // Đặt tên trường kết quả
+                    from: "targets",            // Name of the parent collection (same as Target model)
+                    localField: "parent_id",    // Field linking in the current collection
+                    foreignField: "_id",        // Field linking in the parent collection
+                    as: "parent_info"           // Name of the joined field
                 }
             },
             {
                 $addFields: {
                     parent: {
                         $cond: [
-                            { $eq: ["$parent_id", null] }, "Cấp quốc gia",  // Trường hợp parent_id = null
+                            { $eq: ["$parent_id", null] }, "National level",  // When parent_id = null
                             {
                                 $cond: [
-                                    { $gt: [{ $size: "$parent_info" }, 0] },  // Nếu có parent
+                                    { $gt: [{ $size: "$parent_info" }, 0] },  // If parent exists
                                     {
                                         $concat: [
                                             { $arrayElemAt: ["$parent_info.target_name", 0] },
@@ -31,33 +31,33 @@ router.get("/", async (req, res) => {
                                             ")"
                                         ]
                                     },
-                                    ""  // Trường hợp không tồn tại
+                                    ""  // When not found
                                 ]
                             }
                         ]
                     },
                     isNationalLevel: { 
-                        $cond: { if: { $eq: ["$parent_id", null] }, then: 1, else: 0 }  // Đánh dấu cấp quốc gia
+                        $cond: { if: { $eq: ["$parent_id", null] }, then: 1, else: 0 }  // Mark national level
                     }
                 }
             },
-            { $sort: { isNationalLevel: -1, target_name: 1 } },  // Sắp xếp cấp quốc gia lên đầu và theo tên
-            { $project: { parent_info: 0, isNationalLevel: 0 } }  // Loại bỏ trường tạm
+            { $sort: { isNationalLevel: -1, target_name: 1 } },  // National level first, then by name
+            { $project: { parent_info: 0, isNationalLevel: 0 } }  // Remove temp fields
         ]);
 
         res.status(200).json(targetList);
     } catch (error) {
-        console.error("Lỗi khi lấy danh sách mục tiêu:", error.message);
-        res.status(500).json({ message: "Lỗi khi lấy danh sách mục tiêu!" });
+        console.error("Error fetching target list:", error.message);
+        res.status(500).json({ message: "Error fetching target list!" });
     }
 });
 
-// 📌 Lấy danh sách Target cấp quốc gia (loại trừ ID nếu có)
+// 📌 Get national-level Targets (optionally exclude an ID)
 router.get("/countries", async (req, res) => {
     try {
         const { excludeId } = req.query;
 
-        // Tạo bộ lọc để loại trừ ID nếu có
+        // Build filter to exclude ID if provided
         const filter = { 
             $or: [{ parent_id: null }]
         };
@@ -65,22 +65,22 @@ router.get("/countries", async (req, res) => {
             filter._id = { $ne: excludeId };
         }
 
-        // Truy vấn danh sách các mục tiêu cấp quốc gia
+        // Query national-level targets
         const targetList = await Target.find(filter, "_id target_name target_url");
         res.status(200).json(targetList);
     } catch (error) {
-        console.error("Lỗi khi lấy danh sách mục tiêu cấp quốc gia:", error.message);
-        res.status(500).json({ message: "Lỗi khi lấy danh sách mục tiêu cấp quốc gia!" });
+        console.error("Error fetching national-level targets:", error.message);
+        res.status(500).json({ message: "Error fetching national-level targets!" });
     }
 });
 
-// 📌 Lấy danh sách Targetlist theo parent_id
+// 📌 Get Target list by parent_id
 router.get("/targets", async (req, res) => {
     try {
         const { parent_id } = req.query;
 
         let query = { parent_id: { $exists: true, $ne: null } };
-        // Nếu có parent_id, thêm điều kiện lọc
+        // If parent_id is provided, filter by it
         if (parent_id) {
             query = { parent_id };
         }
@@ -88,20 +88,20 @@ router.get("/targets", async (req, res) => {
         const targetList = await Target.find(query);
         res.status(200).json(targetList);
     } catch (error) {
-        res.status(500).json({ message: "Lỗi khi lấy danh sách mục tiêu con!" });
+        res.status(500).json({ message: "Error fetching child targets!" });
     }
 });
 
-// 📌 Thêm mới vào Targetlist
+// 📌 Create a new Target
 router.post("/", async (req, res) => {
     try {
         const { target_name, target_url, parent_id } = req.body;
         if (!target_name || !target_url) {
-            return res.status(400).json({ error: "Thiếu thông tin cần thiết!" });
+            return res.status(400).json({ error: "Missing required information!" });
         }
-        const newEntry = new Target({ target_name, target_url, parent_id});
+        const newEntry = new Target({ target_name, target_url, parent_id });
         await newEntry.save();
-        res.status(201).json({ message: "Thêm mục tiêu mới thành công!", data: newEntry });
+        res.status(201).json({ message: "Added new target successfully!", data: newEntry });
     } catch (error) {
         res.status(500).json({ message: handleValidationError(error) });
     }
@@ -111,7 +111,7 @@ router.put("/:id", async (req, res) => {
     try {
         let { target_name, target_url, parent_id } = req.body;
 
-        // Trim các giá trị nếu có
+        // Trim values if present
         target_name = target_name?.trim() || "";
         target_url = target_url?.trim() || "";
 
@@ -121,33 +121,32 @@ router.put("/:id", async (req, res) => {
             parent_id
         });
 
-        res.status(200).json({ message: "Cập nhật mục tiêu thành công!" });
+        res.status(200).json({ message: "Updated target successfully!" });
     } catch (error) {
-		console.log(error)
-        res.status(500).json({ message: "Lỗi khi cập nhật mục tiêu!" });
+        console.log(error);
+        res.status(500).json({ message: "Error updating target!" });
     }
 });
-
 
 router.delete("/:id", async (req, res) => {
     try {
         const { id } = req.params;
 
-        // Tìm và xóa mục tiêu chính
+        // Find and delete the main target
         const deletedTarget = await Target.findByIdAndDelete(id);
         if (!deletedTarget) {
-            return res.status(404).json({ message: "Mục tiêu không tồn tại hoặc đã bị xóa!" });
+            return res.status(404).json({ message: "Target does not exist or has already been deleted!" });
         }
 
-        // Tìm và xóa các mục tiêu con có parent_id bằng với ID đã xóa
+        // Find and delete child targets where parent_id equals the deleted ID
         const deletedChildren = await Target.deleteMany({ parent_id: id });
 
         res.status(200).json({ 
-            message: `Xóa mục tiêu và ${deletedChildren.deletedCount} mục tiêu con thành công!`,
+            message: `Deleted target and ${deletedChildren.deletedCount} child targets successfully!`,
         });
     } catch (error) {
-        console.error("Lỗi khi xóa mục tiêu:", error.message);
-        res.status(500).json({ message: "Lỗi khi xóa mục tiêu!" });
+        console.error("Error deleting target:", error.message);
+        res.status(500).json({ message: "Error deleting target!" });
     }
 });
 
